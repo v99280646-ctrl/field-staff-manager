@@ -261,15 +261,69 @@ function JobCard({ job, onSelect }: { job: FieldJob; onSelect: (job: FieldJob) =
   );
 }
 
+function JobActionSheet({
+  job,
+  jobStarted,
+  open,
+  onOpenChange,
+  onJobStarted,
+  onViewDetails,
+}: {
+  job: FieldJob | null;
+  jobStarted: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onJobStarted: () => void;
+  onViewDetails: () => void;
+}) {
+  const [startedSuccessfully, setStartedSuccessfully] = useState(false);
+
+  if (!job) return null;
+
+  function handleJobStarted() {
+    onJobStarted();
+    setStartedSuccessfully(true);
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="fieldline-job-action-sheet">
+        <SheetHeader className="fieldline-job-sheet-header">
+          <SheetTitle>{job.customer}</SheetTitle>
+        </SheetHeader>
+        {startedSuccessfully ? (
+          <div className="fieldline-job-start-success" role="status">
+            <CheckCircle2 aria-hidden="true" />
+            <strong>Job started successfully</strong>
+            <span>Current location detected</span>
+            <Button type="button" size="lg" className="fieldline-job-action-button" onClick={onViewDetails}>Update job</Button>
+          </div>
+        ) : (
+          <div className="fieldline-job-action-list">
+            {jobStarted ? (
+              <Button type="button" size="lg" className="fieldline-job-action-button" onClick={onViewDetails}>Update job</Button>
+            ) : (
+              <Button type="button" size="lg" className="fieldline-job-action-button" onClick={handleJobStarted}>Job started</Button>
+            )}
+            <Button type="button" size="lg" variant="outline" className="fieldline-job-action-button fieldline-job-action-button-inactive" onClick={onViewDetails}>View details</Button>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 function JobDetailSheet({
   job,
   distance,
   open,
+  showPaymentActions,
   onOpenChange,
 }: {
   job: FieldJob | null;
   distance: number | null;
   open: boolean;
+  showPaymentActions: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const [status, setStatus] = useState<FieldJob["status"]>(job?.status ?? "Assigned");
@@ -278,6 +332,7 @@ function JobDetailSheet({
   const [discount, setDiscount] = useState("0");
   const [amountEntered, setAmountEntered] = useState("0");
   const [updated, setUpdated] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<"Paid" | "Pending">("Pending");
 
   if (!job) return null;
 
@@ -296,7 +351,7 @@ function JobDetailSheet({
         <div className="fieldline-job-sheet-body">
           <div className="fieldline-job-status-grid">
             <div><small>Job</small><strong className={`fieldline-job-status fieldline-status-${status.toLowerCase()}`}>{status}</strong></div>
-            <div><small>Payment</small><strong>Pending</strong></div>
+            <div><small>Payment</small><strong>{paymentStatus}</strong></div>
           </div>
           <div className="fieldline-job-sheet-location">
             <div>
@@ -335,10 +390,15 @@ function JobDetailSheet({
           <label className="fieldline-job-field"><span>Discount</span><Input type="number" min="0" value={discount} onChange={(event) => setDiscount(event.target.value)} /></label>
           <label className="fieldline-job-field"><span>Job</span><select value={status} onChange={(event) => setStatus(event.target.value as FieldJob["status"])}><option value="Assigned">Assigned</option><option value="Pending">Pending</option></select></label>
         </div>
-        <div className="fieldline-job-sheet-footer">
-          <Button type="button" size="lg" className="fieldline-job-update-button" onClick={() => setUpdated(true)}>Update</Button>
-          {updated ? <p className="fieldline-job-update-success" role="status"><CheckCircle2 aria-hidden="true" />Job updated successfully</p> : null}
-        </div>
+        {showPaymentActions ? (
+          <div className="fieldline-job-sheet-footer">
+            <div className="fieldline-job-payment-actions">
+              <Button type="button" size="lg" variant="default" className="fieldline-job-payment-button" onClick={() => { setPaymentStatus("Paid"); setUpdated(true); }}>Paid</Button>
+              <Button type="button" size="lg" variant="outline" className="fieldline-job-payment-button fieldline-job-action-button-inactive" onClick={() => { setPaymentStatus("Pending"); setUpdated(true); }}>Pending</Button>
+            </div>
+            {updated ? <p className="fieldline-job-update-success" role="status"><CheckCircle2 aria-hidden="true" />Payment status updated</p> : null}
+          </div>
+        ) : null}
       </SheetContent>
     </Sheet>
   );
@@ -414,6 +474,9 @@ export function FieldlineJobs() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
   const [selectedJob, setSelectedJob] = useState<FieldJob | null>(null);
+  const [jobModalMode, setJobModalMode] = useState<"actions" | "details" | null>(null);
+  const [showPaymentActions, setShowPaymentActions] = useState(false);
+  const [startedJobs, setStartedJobs] = useState<Record<string, boolean>>({});
   const sortedJobs = useMemo(
     () => sortJobsByProximity(FIELD_JOBS, location),
     [location],
@@ -442,7 +505,7 @@ export function FieldlineJobs() {
 
         {viewMode === "map" ? <JobMap jobs={filteredJobs} location={location} /> : (
           <section className="fieldline-jobs-list" aria-label="Nearby jobs">
-            {filteredJobs.length ? filteredJobs.map((job) => <JobCard key={job.id} job={job} onSelect={setSelectedJob} />) : (
+            {filteredJobs.length ? filteredJobs.map((job) => <JobCard key={job.id} job={job} onSelect={(selected) => { setSelectedJob(selected); setShowPaymentActions(false); setJobModalMode("actions"); }} />) : (
               <div className="fieldline-empty-state">
                 <Search aria-hidden="true" />
                 <p>No jobs match your search.</p>
@@ -474,12 +537,26 @@ export function FieldlineJobs() {
           </Button>
         </div>
       </footer>
+      <JobActionSheet
+        job={selectedJob}
+        jobStarted={selectedJob ? Boolean(startedJobs[selectedJob.id]) : false}
+        open={jobModalMode === "actions"}
+        onOpenChange={(open) => {
+          if (!open) { setSelectedJob(null); setJobModalMode(null); }
+        }}
+        onJobStarted={() => {
+          refreshLocation();
+          if (selectedJob) setStartedJobs((jobs) => ({ ...jobs, [selectedJob.id]: true }));
+        }}
+        onViewDetails={() => { setShowPaymentActions(Boolean(selectedJob && startedJobs[selectedJob.id])); setJobModalMode("details"); }}
+      />
       <JobDetailSheet
         job={selectedJob}
         distance={selectedJob && location ? distanceInKilometers(location, selectedJob.coordinates) : null}
-        open={selectedJob !== null}
+        open={jobModalMode === "details"}
+        showPaymentActions={showPaymentActions}
         onOpenChange={(open) => {
-          if (!open) setSelectedJob(null);
+          if (!open) { setSelectedJob(null); setJobModalMode(null); }
         }}
       />
     </div>

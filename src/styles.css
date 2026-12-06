@@ -468,6 +468,70 @@
   border-radius: 18px 18px 0 0;
 }
 
+.fieldline-job-action-sheet {
+  padding: 24px max(20px, calc((100vw - 1040px) / 2)) max(20px, env(safe-area-inset-bottom));
+  border-color: var(--border);
+  border-radius: 18px 18px 0 0;
+}
+
+.fieldline-job-action-list {
+  display: grid;
+  gap: 10px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 20px auto 0;
+}
+
+.fieldline-job-start-success {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 24px auto 0;
+  padding: 18px 0 4px;
+  text-align: center;
+}
+
+.fieldline-job-start-success > svg {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
+  color: var(--fieldline-green);
+}
+
+.fieldline-job-start-success strong {
+  color: var(--foreground);
+  font-size: 16px;
+}
+
+.fieldline-job-start-success span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.fieldline-job-start-success .fieldline-job-action-button {
+  margin-top: 10px;
+}
+
+.fieldline-job-action-button,
+.fieldline-job-payment-button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.fieldline-job-action-button-inactive {
+  background: transparent;
+}
+
+.fieldline-job-action-button-inactive:hover,
+.fieldline-job-action-button-inactive:focus-visible {
+  background: var(--accent);
+}
+
 .fieldline-job-sheet-header {
   flex: 0 0 auto;
   max-width: 1040px;
@@ -726,6 +790,12 @@
   min-height: 42px;
   border-radius: 8px;
   font-weight: 700;
+}
+
+.fieldline-job-payment-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .fieldline-job-update-success {
