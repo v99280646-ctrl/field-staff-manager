@@ -343,6 +343,7 @@ function JobActionSheet({
   const isComplete = job.assignmentStatus === "completed" || job.assignmentStatus === "cancelled";
 
   async function handleStatusChange() {
+    if (!job) return;
     setSaving(true);
     const updated = await onStatusChange(job, nextStatus);
     setSaving(false);
@@ -411,6 +412,7 @@ function JobDetailSheet({
   const canUpdate = !["completed", "cancelled"].includes(job.assignmentStatus);
 
   async function handleStatusChange() {
+    if (!job) return;
     setSaving(true);
     const updated = await onStatusChange(job, nextStatus);
     setSaving(false);
@@ -597,7 +599,10 @@ export function FieldlineJobs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [date, setDate] = useState("");
+  const [datePreset, setDatePreset] = useState<"today" | "yesterday" | "tomorrow" | "custom">(
+    "today",
+  );
+  const [customDate, setCustomDate] = useState("");
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("date");
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
@@ -605,6 +610,20 @@ export function FieldlineJobs() {
   const [jobModalMode, setJobModalMode] = useState<"actions" | "details" | null>(null);
   const latitude = location?.latitude;
   const longitude = location?.longitude;
+  const date =
+    datePreset === "custom"
+      ? customDate
+      : datePreset === "today"
+        ? getTodayInIndia()
+        : (() => {
+            const base = new Date();
+            const offset = datePreset === "yesterday" ? -1 : 1;
+            base.setDate(base.getDate() + offset);
+            const year = base.getFullYear();
+            const month = String(base.getMonth() + 1).padStart(2, "0");
+            const day = String(base.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+          })();
 
   useEffect(() => {
     if (!token) return;
@@ -672,10 +691,37 @@ export function FieldlineJobs() {
       <FieldlineHeader />
       <main className="fieldline-main">
         <div className="fieldline-job-filters">
-          <label className="fieldline-filter-date">
+          <div className="fieldline-filter-date">
             <span>Scheduled date</span>
-            <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-          </label>
+            <div className="fieldline-date-presets" role="group" aria-label="Scheduled date">
+              {(["today", "yesterday", "tomorrow"] as const).map((preset) => (
+                <Button
+                  key={preset}
+                  type="button"
+                  size="sm"
+                  variant={datePreset === preset ? "default" : "outline"}
+                  onClick={() => setDatePreset(preset)}
+                >
+                  {preset === "today" ? "Today" : preset === "yesterday" ? "Yesterday" : "Tomorrow"}
+                </Button>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                variant={datePreset === "custom" ? "default" : "outline"}
+                onClick={() => setDatePreset("custom")}
+              >
+                Custom
+              </Button>
+            </div>
+            {datePreset === "custom" ? (
+              <Input
+                type="date"
+                value={customDate}
+                onChange={(event) => setCustomDate(event.target.value)}
+              />
+            ) : null}
+          </div>
           <label className="fieldline-filter-select">
             <span>Status</span>
             <select value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -815,6 +861,7 @@ function CameraCaptureSheet({
   onCapture: (file: File) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [streamReady, setStreamReady] = useState(false);
   const [error, setError] = useState("");
 
@@ -826,24 +873,36 @@ function CameraCaptureSheet({
     setError("");
     setStreamReady(false);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Camera access is not available in this browser.");
+      setError("Live camera is unavailable. Use the camera button to open your device camera.");
       return;
     }
     navigator.mediaDevices
       .getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: target === "selfie" ? "user" : "environment" } },
+        video:
+          target === "selfie"
+            ? { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+            : {
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+              },
       })
-      .then((cameraStream) => {
+      .then(async (cameraStream) => {
         if (!active) {
           cameraStream.getTracks().forEach((track) => track.stop());
           return;
         }
         stream = cameraStream;
-        if (videoElement) videoElement.srcObject = cameraStream;
+        if (videoElement) {
+          videoElement.srcObject = cameraStream;
+          await videoElement.play().catch(() => undefined);
+        }
         setStreamReady(true);
       })
-      .catch(() => setError("Allow camera access to capture this photo."));
+      .catch(() =>
+        setError("Live preview was blocked. Use the camera button to open your device camera."),
+      );
     return () => {
       active = false;
       stream?.getTracks().forEach((track) => track.stop());
@@ -886,15 +945,41 @@ function CameraCaptureSheet({
           <SheetDescription>Capture a photo with your device camera.</SheetDescription>
         </SheetHeader>
         <video ref={videoRef} className="fieldline-camera-preview" autoPlay playsInline muted />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture={target === "selfie" ? "user" : "environment"}
+          className="fieldline-native-camera-input"
+          aria-label={target === "selfie" ? "Capture attendance selfie" : "Capture work-site photo"}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) {
+              onCapture(file);
+              onOpenChange(false);
+            }
+          }}
+        />
         {error ? (
           <p className="fieldline-form-error" role="alert">
             {error}
           </p>
         ) : null}
-        <Button type="button" size="lg" disabled={!streamReady} onClick={capturePhoto}>
-          <Camera aria-hidden="true" />
-          Capture photo
-        </Button>
+        <div className="fieldline-camera-actions">
+          <Button type="button" size="lg" disabled={!streamReady} onClick={capturePhoto}>
+            <Camera aria-hidden="true" />
+            Capture preview
+          </Button>
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            onClick={() => cameraInputRef.current?.click()}
+          >
+            <Camera aria-hidden="true" />
+            Open device camera
+          </Button>
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -911,7 +996,7 @@ const getTodayInIndia = () => {
       .formatToParts(new Date())
       .map(({ type, value }) => [type, value]),
   );
-  return `${values.year}-${values.month}-${values.day}`;
+  return `${values["year"]}-${values["month"]}-${values["day"]}`;
 };
 
 const formatAttendanceDate = (value: string) => {
@@ -1066,7 +1151,7 @@ export function FieldlineAttendance() {
     setCapturedLocation({
       latitude: nextLocation.latitude,
       longitude: nextLocation.longitude,
-      accuracy: nextLocation.accuracy,
+      ...(nextLocation.accuracy !== undefined ? { accuracy: nextLocation.accuracy } : {}),
     });
   }
 
@@ -1126,6 +1211,20 @@ export function FieldlineAttendance() {
             <h1>Attendance</h1>
           </div>
           <span className="fieldline-record-count">{records.length} records</span>
+        </div>
+        <div
+          className={`fieldline-attendance-reminder ${hasOpenSession ? "fieldline-attendance-reminder-open" : ""}`}
+          role="status"
+        >
+          <Clock3 aria-hidden="true" />
+          <div>
+            <strong>{hasOpenSession ? "You are checked in today" : "Attendance reminder"}</strong>
+            <span>
+              {hasOpenSession
+                ? "Remember to check out when your work is complete."
+                : `You have not checked in for ${formatAttendanceDate(today)} yet.`}
+            </span>
+          </div>
         </div>
         {error && !isActionSheetOpen ? (
           <p className="fieldline-form-error" role="alert">

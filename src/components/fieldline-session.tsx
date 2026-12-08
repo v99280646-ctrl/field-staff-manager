@@ -22,6 +22,7 @@ export type LocationStatus = "checking" | "ready" | "unavailable";
 
 export interface CheckedLocation extends Coordinates {
   checkedAt: number;
+  accuracy?: number;
 }
 
 interface FieldlineSessionValue {

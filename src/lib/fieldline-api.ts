@@ -64,7 +64,8 @@ interface ApiResult<T> {
   [key: string]: unknown;
 }
 
-const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const fieldStaffEnv = import.meta.env as unknown as Record<string, string | undefined>;
+const apiBaseUrl = String(fieldStaffEnv["VITE_API_BASE_URL"] || "").replace(/\/$/, "");
 
 function apiUrl(path: string) {
   return `${apiBaseUrl}${path}`;
@@ -75,13 +76,14 @@ async function readJson(response: Response) {
 }
 
 async function refreshAccessToken() {
-  const response = await fetch(apiUrl("/auth/user_reauth"), {
+  const response = await fetch(apiUrl("/field_staff/auth/refresh"), {
     method: "POST",
     credentials: "include",
-    headers: { "X-Session-Type": "user" },
   });
   const payload = await readJson(response);
-  return response.ok && typeof payload.accessToken === "string" ? payload.accessToken : null;
+  const refreshPayload = payload as unknown as Record<string, unknown>;
+  const accessToken = refreshPayload["accessToken"];
+  return response.ok && typeof accessToken === "string" ? accessToken : null;
 }
 
 async function request<T>(
@@ -104,16 +106,16 @@ async function request<T>(
       headers.set("Authorization", `Bearer ${refreshedToken}`);
       const retry = await fetch(apiUrl(path), { ...init, headers, credentials: "include" });
       const payload = await readJson(retry);
-      if (!retry.ok || payload.success === false) {
-        throw new Error(String(payload.message || "Request failed."));
+      if (!retry.ok || payload["success"] === false) {
+        throw new Error(String(payload["message"] || "Request failed."));
       }
       return payload as T;
     }
   }
 
   const payload = await readJson(response);
-  if (!response.ok || payload.success === false) {
-    throw new Error(String(payload.message || "Request failed."));
+  if (!response.ok || payload["success"] === false) {
+    throw new Error(String(payload["message"] || "Request failed."));
   }
   return payload as T;
 }
@@ -121,9 +123,17 @@ async function request<T>(
 const jsonBody = (value: unknown) => JSON.stringify(value);
 
 export async function staffSignIn(phoneOrEmail: string, password: string) {
+  const accountTypeId = String(
+    fieldStaffEnv["VITE_FIELD_STAFF_ACCOUNT_TYPE_ID"] ||
+      fieldStaffEnv["VITE_API_ACCOUNTTYPEID"] ||
+      "",
+  ).trim();
+  if (!accountTypeId) {
+    throw new Error("Field staff accountTypeId is not configured in the app environment.");
+  }
   return request<StaffLoginResult>("/field_staff/auth/login", null, {
     method: "POST",
-    body: jsonBody({ phoneOrEmail, password }),
+    body: jsonBody({ phoneOrEmail, password, accountTypeId }),
   });
 }
 

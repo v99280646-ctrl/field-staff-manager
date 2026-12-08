@@ -923,7 +923,22 @@
   object-fit: cover;
 }
 
-.fieldline-camera-sheet > button {
+.fieldline-native-camera-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.fieldline-camera-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fieldline-camera-actions button {
   width: 100%;
   min-height: 48px;
 }
@@ -1082,6 +1097,62 @@
 
 .fieldline-filter-select select {
   cursor: pointer;
+}
+
+.fieldline-date-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fieldline-date-presets button {
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.fieldline-attendance-reminder {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: -4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklch, var(--fieldline-amber) 38%, var(--border));
+  border-radius: 8px;
+  background: var(--fieldline-amber-soft);
+  color: var(--foreground);
+}
+
+.fieldline-attendance-reminder-open {
+  border-color: color-mix(in oklch, var(--fieldline-green) 38%, var(--border));
+  background: var(--fieldline-green-soft);
+}
+
+.fieldline-attendance-reminder > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--fieldline-amber);
+}
+
+.fieldline-attendance-reminder-open > svg {
+  color: var(--fieldline-green);
+}
+
+.fieldline-attendance-reminder div {
+  display: grid;
+  gap: 2px;
+}
+
+.fieldline-attendance-reminder strong {
+  font-size: 13px;
+}
+
+.fieldline-attendance-reminder span {
+  color: var(--muted-foreground);
+  font-size: 11px;
 }
 
 .fieldline-loading {
@@ -1635,7 +1706,9 @@
 }
 
 @keyframes fieldline-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 640px) {
@@ -1678,6 +1751,14 @@
   .fieldline-filter-date input,
   .fieldline-filter-select select {
     font-size: 12px;
+  }
+
+  .fieldline-date-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fieldline-camera-actions {
+    grid-template-columns: 1fr;
   }
 
   .fieldline-attendance-footer-inner {
