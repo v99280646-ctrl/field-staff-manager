@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-Keep employee Jobs at `/` and Attendance at `/attendance`, share UI state through a client-side provider, and keep demo-only records in frontend modules until persistent services are requested, so screens remain independently navigable without implying live authentication.
+Keep employee Jobs at `/` and Attendance at `/attendance`, and share session state through the client-side provider. Persistent staff data is served by `colaber-backend`; use `src/lib/fieldline-api.ts` as the portal API boundary and configure its origin with `VITE_API_BASE_URL`. Keep staff routes scoped to the authenticated linked staff record, never expose secrets in browser code, and do not reintroduce sample jobs or attendance records.

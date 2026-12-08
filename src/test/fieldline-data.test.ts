@@ -1,22 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { ATTENDANCE_RECORDS, FIELD_JOBS, sortJobsByProximity } from "@/lib/fieldline-data";
+import { sortJobsByProximity, type Coordinates } from "@/lib/fieldline-data";
 
-describe("Fieldline demo data", () => {
-  it("puts the nearest sample job first for the employee location", () => {
-    const orderedJobs = sortJobsByProximity(FIELD_JOBS, { latitude: 13.0827, longitude: 80.2707 });
+describe("Field job proximity", () => {
+  const jobs = [
+    { orderCode: "FAR", coordinates: { latitude: 19.076, longitude: 72.8777 } },
+    { orderCode: "NEAR", coordinates: { latitude: 13.0827, longitude: 80.2707 } },
+    { orderCode: "NO-COORDINATES", coordinates: null },
+  ];
 
-    expect(orderedJobs[0]?.id).toBe("sunrise-mart");
+  it("sorts live jobs by distance and puts missing coordinates last", () => {
+    const employeeLocation: Coordinates = { latitude: 13.0827, longitude: 80.2707 };
+    const orderedJobs = sortJobsByProximity(jobs, employeeLocation);
+
+    expect(orderedJobs.map((job) => job.orderCode)).toEqual(["NEAR", "FAR", "NO-COORDINATES"]);
+    expect(jobs[0]?.orderCode).toBe("FAR");
   });
 
-  it("includes date, check-in, checkout, and duration on attendance records", () => {
-    for (const record of ATTENDANCE_RECORDS) {
-      expect(record).toEqual(expect.objectContaining({
-        date: expect.any(String),
-        checkIn: expect.any(String),
-        checkOut: expect.any(String),
-        duration: expect.any(String),
-      }));
-    }
+  it("preserves server ordering when device location is unavailable", () => {
+    const orderedJobs = sortJobsByProximity(jobs, null);
+
+    expect(orderedJobs.map((job) => job.orderCode)).toEqual(["FAR", "NEAR", "NO-COORDINATES"]);
+    expect(orderedJobs).not.toBe(jobs);
   });
 });

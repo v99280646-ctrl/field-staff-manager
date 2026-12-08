@@ -1,8 +1,6 @@
-# Task roadmap
-
-- [ ] Replace the home placeholder with a Fieldline mobile sign-in and jobs experience inspired by the uploaded list screen.
-- [ ] Add the attendance view and sticky menu for Jobs, Attendance, and Logout.
-- [ ] Check device location on app open and page changes; sort sample jobs by distance when available.
-- [ ] Define the green visual system and route-specific page metadata.
-- [ ] Test job proximity sorting and attendance fields, then verify the key screens in the preview.
-- [ ] Record the shared route and demo-session approach in the project guidance.
+- [x] Replace mock records and demo sign-in with staff-authenticated API requests.
+- [x] Add staff-scoped job listing, date/status/location filters, and start/completion updates.
+- [x] Add check-in/check-out, device location, camera capture, and evidence uploads.
+- [x] Make location, selfie, and work-site photo requirements configurable per account.
+- [x] Add administrator staff-login provisioning and password reset.
+- [x] Record API configuration and deployment requirements in the project guidance.

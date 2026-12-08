@@ -6,9 +6,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Jobs | Fieldline" },
-      { name: "description", content: "View Green Field assignments ordered by your current location." },
+      {
+        name: "description",
+        content: "View Green Field assignments ordered by your current location.",
+      },
       { property: "og:title", content: "Jobs | Fieldline" },
-      { property: "og:description", content: "View Green Field assignments ordered by your current location." },
+      {
+        property: "og:description",
+        content: "View Green Field assignments ordered by your current location.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -17,6 +23,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { isSignedIn } = useFieldlineSession();
+  const { isSignedIn, isReady } = useFieldlineSession();
+  if (!isReady)
+    return (
+      <main className="fieldline-auth-page" aria-busy="true">
+        Loading staff session
+      </main>
+    );
   return isSignedIn ? <FieldlineJobs /> : <FieldlineSignIn />;
 }

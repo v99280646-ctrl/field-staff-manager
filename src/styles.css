@@ -908,6 +908,26 @@
   font-size: 11px;
 }
 
+.fieldline-camera-sheet {
+  display: grid;
+  gap: 16px;
+  padding: 20px max(16px, calc((100vw - 720px) / 2)) 24px;
+}
+
+.fieldline-camera-preview {
+  width: 100%;
+  max-height: min(58svh, 520px);
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: #111827;
+  object-fit: cover;
+}
+
+.fieldline-camera-sheet > button {
+  width: 100%;
+  min-height: 48px;
+}
+
 .fieldline-attendance-confirm {
   display: flex;
   width: 100%;
@@ -1028,6 +1048,55 @@
 .fieldline-location-unavailable .fieldline-location-icon {
   color: var(--fieldline-amber);
   background: var(--fieldline-amber-soft);
+}
+
+.fieldline-job-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) repeat(2, minmax(140px, 0.8fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fieldline-filter-date,
+.fieldline-filter-select {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fieldline-filter-date input,
+.fieldline-filter-select select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--foreground);
+  background: var(--card);
+  font-size: 13px;
+}
+
+.fieldline-filter-select select {
+  cursor: pointer;
+}
+
+.fieldline-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 100px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.fieldline-loading svg {
+  width: 17px;
+  height: 17px;
 }
 
 .fieldline-search-wrap {
@@ -1372,6 +1441,44 @@
   white-space: nowrap;
 }
 
+.fieldline-record-evidence {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.fieldline-evidence-location,
+.fieldline-evidence-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fieldline-green-deep);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fieldline-evidence-location svg {
+  width: 15px;
+  height: 15px;
+}
+
+.fieldline-evidence-photo img {
+  width: 42px;
+  height: 42px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.fieldline-evidence-photo:hover,
+.fieldline-evidence-location:hover {
+  text-decoration: underline;
+}
+
 .fieldline-auth-page {
   display: flex;
   min-height: 100svh;
@@ -1557,6 +1664,20 @@
 
   .fieldline-jobs-page:not(.fieldline-map-mode) .fieldline-search-wrap {
     top: 80px;
+  }
+
+  .fieldline-job-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .fieldline-filter-date {
+    grid-column: 1 / -1;
+  }
+
+  .fieldline-filter-date input,
+  .fieldline-filter-select select {
+    font-size: 12px;
   }
 
   .fieldline-attendance-footer-inner {

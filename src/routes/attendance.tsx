@@ -7,9 +7,17 @@ export const Route = createFileRoute("/attendance")({
   head: () => ({
     meta: [
       { title: "Attendance | Fieldline" },
-      { name: "description", content: "Review Fieldline attendance dates, check-in and checkout times, and shift durations." },
+      {
+        name: "description",
+        content:
+          "Review Fieldline attendance dates, check-in and checkout times, and shift durations.",
+      },
       { property: "og:title", content: "Attendance | Fieldline" },
-      { property: "og:description", content: "Review Fieldline attendance dates, check-in and checkout times, and shift durations." },
+      {
+        property: "og:description",
+        content:
+          "Review Fieldline attendance dates, check-in and checkout times, and shift durations.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -18,6 +26,12 @@ export const Route = createFileRoute("/attendance")({
 });
 
 function AttendancePage() {
-  const { isSignedIn } = useFieldlineSession();
+  const { isSignedIn, isReady } = useFieldlineSession();
+  if (!isReady)
+    return (
+      <main className="fieldline-auth-page" aria-busy="true">
+        Loading staff session
+      </main>
+    );
   return isSignedIn ? <FieldlineAttendance /> : <FieldlineSignIn />;
 }
