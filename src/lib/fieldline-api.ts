@@ -178,7 +178,12 @@ export function updateAssignedJob(
   status: "in_progress" | "completed",
   onTokenRefresh?: (token: string) => void,
 ) {
-  return request(
+  return request<{
+    success: boolean;
+    status: AssignmentStatus;
+    orderStatus: string;
+    assignmentId: string;
+  }>(
     `/field_staff/jobs/${encodeURIComponent(job.orderId)}/assignments/${encodeURIComponent(job.assignmentId)}/status`,
     token,
     { method: "PATCH", body: jsonBody({ status }) },

@@ -668,8 +668,12 @@ export function FieldlineJobs() {
   async function handleStatusChange(job: FieldJob, nextStatus: "in_progress" | "completed") {
     if (!token) return false;
     try {
-      await updateAssignedJob(token, job, nextStatus, updateToken);
-      const updatedJob = { ...job, assignmentStatus: nextStatus };
+      const response = await updateAssignedJob(token, job, nextStatus, updateToken);
+      const updatedJob = {
+        ...job,
+        assignmentStatus: response.status,
+        orderStatus: response.orderStatus,
+      };
       setJobs((current) =>
         current.map((item) => (item.assignmentId === job.assignmentId ? updatedJob : item)),
       );
