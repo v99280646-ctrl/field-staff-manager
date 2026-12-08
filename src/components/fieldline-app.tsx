@@ -84,11 +84,11 @@ export function FieldlineSignIn() {
     <main className="fieldline-auth-page">
       <section className="fieldline-auth-content" aria-labelledby="signin-title">
         <div className="fieldline-auth-brand">
-          <div className="fieldline-mark" aria-hidden="true">
-            F
+          <div className="" aria-hidden="true">
+            <img src="/chatb-logo.png" alt="chatb fieldline" width={48} height={48} />
           </div>
           <div>
-            <p className="fieldline-brand-name">Fieldline</p>
+            <p className="fieldline-brand-name">ChatB Fieldline</p>
             <p className="fieldline-brand-caption">FIELD OPERATIONS</p>
           </div>
         </div>
